@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fresh House Inc. (FRH) - Trading Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        /* Stock Header */
+        .stock-header {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            padding: 32px 24px;
+            border-bottom: 1px solid #d0d0d0;
+        }
+
+        .company-name {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #000000;
+        }
+
+        .ticker-symbol {
+            font-size: 16px;
+            color: #666666;
+            margin-bottom: 16px;
+        }
+
+        .price-section {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .current-price {
+            font-size: 48px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .price-change {
+            font-size: 18px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 4px;
+            background: #e8e8e8;
+            color: #333333;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+            padding: 24px;
+        }
+
+        .left-content {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .right-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Section Styles */
+        .section {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #000000;
+        }
+
+        /* Price Chart */
+        .chart-container {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 300px;
+            position: relative;
+            border: 1px solid #e0e0e0;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000000;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-label {
+            color: #666666;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            color: #000000;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* About Section */
+        .about-text {
+            color: #333333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Earnings Section - Visual Treatment */
+        .earnings-visual {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 20px 20px 20px 50px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .chart-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .actual-dot {
+            background-color: #333333;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .expected-dot {
+            background-color: transparent;
+            border: 2px solid #999999;
+        }
+
+        .quarter-label {
+            position: absolute;
+            bottom: -5px;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #666666;
+        }
+
+        .y-axis-label {
+            position: absolute;
+            left: 5px;
+            font-size: 12px;
+            color: #666666;
+            transform: translateY(-50%);
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #666666;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* Analyst Ratings */
+        .rating-display {
+            text-align: center;
+            padding: 24px;
+        }
+
+        .rating-percentage {
+            font-size: 48px;
+            font-weight: 700;
+            color: #000000;
+            margin-bottom: 8px;
+        }
+
+        .rating-text {
+            color: #666666;
+            font-size: 14px;
+        }
+
+        .rating-breakdown {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .rating-bar {
+            display: grid;
+            grid-template-columns: 60px 1fr 40px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rating-label {
+            color: #666666;
+            font-size: 14px;
+        }
+
+        .rating-bar-bg {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .rating-bar-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .buy-fill {
+            background: #333333;
+        }
+
+        .hold-fill {
+            background: #999999;
+        }
+
+        .sell-fill {
+            background: #cccccc;
+        }
+
+        .rating-count {
+            color: #666666;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        /* News Section */
+        .news-item {
+            padding: 16px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-source {
+            color: #666666;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .news-headline {
+            color: #000000;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .news-time {
+            color: #999999;
+            font-size: 12px;
+        }
+
+        /* Earnings Table */
+        .earnings-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .earnings-table thead tr {
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .earnings-table th {
+            padding: 12px;
+            text-align: left;
+            color: #666666;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .earnings-table th:nth-child(2),
+        .earnings-table th:nth-child(3) {
+            text-align: right;
+        }
+
+        .earnings-table tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .earnings-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .earnings-table td {
+            padding: 16px 12px;
+            color: #000000;
+            font-size: 14px;
+        }
+
+        .earnings-table td:nth-child(2) {
+            text-align: right;
+        }
+
+        .earnings-table td:nth-child(3) {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Stock Header -->
+        <div class="stock-header">
+            <div class="company-name">Fresh House Inc.</div>
+            <div class="ticker-symbol">NASDAQ: FRH</div>
+            <div class="price-section">
+                <div class="current-price">$32.55</div>
+                <div class="price-change">+$0.09 (0.28%)</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="left-content">
+                <!-- Price Chart -->
+                <div class="section">
+                    <h3 class="section-title">Price Chart</h3>
+                    <div class="chart-container">
+                        <svg viewBox="0 0 600 260" style="width: 100%; height: auto;">
+                            <defs>
+                                <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#e8e8e8;stop-opacity:0.5" />
+                                    <stop offset="100%" style="stop-color:#e8e8e8;stop-opacity:0" />
+                                </linearGradient>
+                            </defs>
+                            
+                            <!-- Grid lines -->
+                            <line x1="0" y1="50" x2="600" y2="50" stroke="#e8e8e8" stroke-dasharray="2,2"/>
+                            <line x1="0" y1="100" x2="600" y2="100" stroke="#e8e8e8" stroke-dasharray="2,2"/>
+                            <line x1="0" y1="150" x2="600" y2="150" stroke="#e8e8e8" stroke-dasharray="2,2"/>
+                            <line x1="0" y1="200" x2="600" y2="200" stroke="#e8e8e8" stroke-dasharray="2,2"/>
+                            
+                            <!-- 1-year price line: starts and ends at $32.55, peak at $34.88, first dip to $30.22 -->
+                            <!-- Price range: $25 (bottom) to $40 (top), $32.55 baseline -->
+                            <!-- Y-axis mapping: 50=high($40), 200=low($25), so $34.88 is ~101, $32.55 is ~125, $30.22 is ~148 -->
+                            <polyline fill="url(#chartGradient)" stroke="none" 
+                                      points="0,125 50,135 100,140 150,148 200,145 250,115 300,101 350,108 400,118 450,120 500,115 550,120 600,125 600,260 0,260"/>
+                            <polyline fill="none" stroke="#333333" stroke-width="2" 
+                                      points="0,125 50,135 100,140 150,148 200,145 250,115 300,101 350,108 400,118 450,120 500,115 550,120 600,125"/>
+                            
+                            <!-- Y-axis labels (price range with $5 increments) -->
+                            <text x="5" y="55" font-size="12" fill="#666666">$40</text>
+                            <text x="5" y="105" font-size="12" fill="#666666">$35</text>
+                            <text x="5" y="155" font-size="12" fill="#666666">$30</text>
+                            <text x="5" y="205" font-size="12" fill="#666666">$25</text>
+                            
+                            <!-- X-axis labels (months) -->
+                            <text x="0" y="250" font-size="12" fill="#666666">Oct '24</text>
+                            <text x="120" y="250" font-size="12" fill="#666666">Jan '25</text>
+                            <text x="240" y="250" font-size="12" fill="#666666">Apr '25</text>
+                            <text x="360" y="250" font-size="12" fill="#666666">Jul '25</text>
+                            <text x="500" y="250" font-size="12" fill="#666666">Oct '25</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- About Section -->
+                <div class="section">
+                    <h3 class="section-title">About</h3>
+                    <p class="about-text">
+                        Fresh House Inc. is a fast-casual restaurant chain specializing in customizable, health-focused meals made with fresh, locally-sourced ingredients. Founded in 2012, the company operates over 450 locations across North America, offering a diverse menu of build-your-own bowls, salads, wraps, and smoothies. Fresh House targets health-conscious consumers seeking convenient, nutritious dining options and has built a loyal customer base through its commitment to ingredient transparency. The company has expanded rapidly through both company-owned and franchise locations, with a growing digital ordering platform that now accounts for approximately 35% of total sales.
+                    </p>
+                    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e0e0e0;">
+                        <div class="stat-item" style="border: none;">
+                            <span class="stat-label">CEO</span>
+                            <span class="stat-value">Sarah Martinez</span>
+                        </div>
+                        <div class="stat-item" style="border: none;">
+                            <span class="stat-label">Headquarters</span>
+                            <span class="stat-value">Portland, Oregon</span>
+                        </div>
+                        <div class="stat-item" style="border: none;">
+                            <span class="stat-label">Employees</span>
+                            <span class="stat-value">8,500</span>
+                        </div>
+                        <div class="stat-item" style="border: none;">
+                            <span class="stat-label">Founded</span>
+                            <span class="stat-value">2012</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Statistics -->
+                <div class="section">
+                    <h3 class="section-title">Key Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Market Cap</span>
+                            <span class="stat-value">$42.15B</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">P/E Ratio</span>
+                            <span class="stat-value">32.10</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Dividend Yield</span>
+                            <span class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">52 Week High</span>
+                            <span class="stat-value">$34.88</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">52 Week Low</span>
+                            <span class="stat-value">$30.22</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Average Volume</span>
+                            <span class="stat-value">52.4M</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- News Section -->
+                <div class="section">
+                    <h3 class="section-title">News</h3>
+                    <div class="news-item">
+                        <div class="news-source">Restaurant Business Magazine</div>
+                        <div class="news-headline">Fast-Casual Segment Reports Q3 2025 Performance Data</div>
+                        <div class="news-time">2 hours ago</div>
+                    </div>
+                    <div class="news-item">
+                        <div class="news-source">Nation's Restaurant News</div>
+                        <div class="news-headline">Health-Focused Restaurant Chains Report Year-End Data</div>
+                        <div class="news-time">5 hours ago</div>
+                    </div>
+                    <div class="news-item">
+                        <div class="news-source">QSR Magazine</div>
+                        <div class="news-headline">Digital Ordering Continues to Reshape Restaurant Industry Operations</div>
+                        <div class="news-time">1 day ago</div>
+                    </div>
+                </div>
+
+                <!-- Analyst Ratings -->
+                <div class="section">
+                    <h3 class="section-title">Analyst Ratings</h3>
+                    <div class="rating-display">
+                        <div class="rating-percentage">50%</div>
+                        <div class="rating-text">of 10 analysts recommend Buy</div>
+                    </div>
+                    <div class="rating-breakdown">
+                        <div class="rating-bar">
+                            <span class="rating-label">Buy</span>
+                            <div class="rating-bar-bg">
+                                <div class="rating-bar-fill buy-fill" style="width: 50%;"></div>
+                            </div>
+                            <span class="rating-count">5</span>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">Hold</span>
+                            <div class="rating-bar-bg">
+                                <div class="rating-bar-fill hold-fill" style="width: 0%;"></div>
+                            </div>
+                            <span class="rating-count">0</span>
+                        </div>
+                        <div class="rating-bar">
+                            <span class="rating-label">Sell</span>
+                            <div class="rating-bar-bg">
+                                <div class="rating-bar-fill sell-fill" style="width: 50%;"></div>
+                            </div>
+                            <span class="rating-count">5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Earnings Section -->
+                <div class="section">
+                    <h3 class="section-title">Earnings</h3>
+                    <div class="earnings-visual">
+                        <!-- Q4 '24 - slightly positive (actual $0.29 slightly above expected $0.28) -->
+                        <div class="actual-dot chart-dot" style="left: 12%; top: 65%;"></div>
+                        <div class="expected-dot chart-dot" style="left: 12%; top: 70%;"></div>
+                        <div class="quarter-label" style="left: 12%;">Q4 '24</div>
+                        
+                        <!-- Q1 '25 - slightly negative (actual $0.30 slightly below expected $0.31) -->
+                        <div class="actual-dot chart-dot" style="left: 32%; top: 60%;"></div>
+                        <div class="expected-dot chart-dot" style="left: 32%; top: 55%;"></div>
+                        <div class="quarter-label" style="left: 32%;">Q1 '25</div>
+                        
+                        <!-- Q2 '25 - NEUTRAL (actual $0.32 meets expected $0.32) -->
+                        <div class="actual-dot chart-dot" style="left: 52%; top: 50%;"></div>
+                        <div class="expected-dot chart-dot" style="left: 52%; top: 50%;"></div>
+                        <div class="quarter-label" style="left: 52%;">Q2 '25</div>
+                        
+                        <!-- Q3 '25 - STRONG POSITIVE BEAT (actual $0.41 well above expected $0.33) -->
+                        <div class="actual-dot chart-dot" style="left: 72%; top: 5%;"></div>
+                        <div class="expected-dot chart-dot" style="left: 72%; top: 45%;"></div>
+                        <div class="quarter-label" style="left: 72%;">Q3 '25</div>
+
+                        <!-- Y-axis labels (range $0.25-$0.40) -->
+                        <div class="y-axis-label" style="top: 10%;">$0.40</div>
+                        <div class="y-axis-label" style="top: 35%;">$0.35</div>
+                        <div class="y-axis-label" style="top: 60%;">$0.30</div>
+                        <div class="y-axis-label" style="top: 85%;">$0.25</div>
+                    </div>
+                    
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot actual-dot"></div>
+                            <span>Actual EPS</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot expected-dot"></div>
+                            <span>Expected EPS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="right-sidebar">
+                <!-- Sidebar content can go here if needed -->
+            </div>
+        </div>
+    </div>
+</body>
+</html>
